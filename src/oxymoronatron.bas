@@ -1,0 +1,170 @@
+ rem Oxymoronatron: The Game
+ rem Newly written reconstruction from the original prototype description.
+ set romsize 4k
+ set smartbranching on
+
+ dim lifeCount = a
+ dim shotActive = b
+ dim fireHeld = c
+ dim enemyDelay = d
+ dim enemyInterval = e
+ dim enemyStep = f
+ dim soundFrames = g
+ dim safeFrames = h
+ dim waveHits = i
+
+newGame
+ score = 0
+ lifeCount = 3
+ shotActive = 0
+ fireHeld = 1
+ enemyInterval = 4
+ enemyStep = 0
+ waveHits = 0
+ safeFrames = 0
+ soundFrames = 0
+ AUDV0 = 0
+ COLUBK = $02
+ COLUPF = $84
+ scorecolor = $0e
+ player0:
+ %00111100
+ %01111110
+ %01011010
+ %01111110
+ %00111100
+ %01111110
+ %01000010
+ %01100110
+end
+ player1:
+ %00100100
+ %01111110
+ %10111101
+ %11111111
+ %01111110
+ %00111100
+ %01100110
+ %11000011
+end
+ pfclear
+ pfpixel 2 10 on
+ pfpixel 4 10 on
+ pfpixel 6 10 on
+ player0x = 76
+ player0y = 77
+ missile0height = 3
+ NUSIZ0 = $10
+ gosub spawnEnemy
+
+playFrame
+ if switchreset then goto newGame
+ if joy0left && player0x > 16 then player0x = player0x - 1
+ if joy0right && player0x < 136 then player0x = player0x + 1
+ if joy0up && player0y > 33 then player0y = player0y - 1
+ if joy0down && player0y < 77 then player0y = player0y + 1
+
+ if shotActive = 0 then goto readFire
+ if missile0y < 6 then shotActive = 0 : goto readFire
+ missile0y = missile0y - 3
+readFire
+ if !joy0fire then fireHeld = 0 : goto moveEnemy
+ if fireHeld = 1 then goto moveEnemy
+ fireHeld = 1
+ if shotActive = 1 then goto moveEnemy
+ shotActive = 1
+ missile0x = player0x + 3
+ missile0y = player0y - 8
+ AUDC0 = 4
+ AUDF0 = 7
+ AUDV0 = 5
+ soundFrames = 6
+
+moveEnemy
+ enemyDelay = enemyDelay - 1
+ if enemyDelay > 0 then goto render
+ enemyDelay = enemyInterval
+ player1y = player1y + 1
+ enemyStep = enemyStep + 1
+ if enemyStep{0} then goto enemyBounds
+ if player1x < player0x then player1x = player1x + 1 : goto enemyBounds
+ if player1x > player0x then player1x = player1x - 1
+enemyBounds
+ if player1y > 82 then gosub spawnEnemy
+
+render
+ if shotActive = 0 then missile0y = 205
+ COLUP0 = $ae
+ if safeFrames{2} then COLUP0 = $a2
+ COLUP1 = $46
+ if soundFrames > 0 then soundFrames = soundFrames - 1
+ if soundFrames = 0 then AUDV0 = 0
+ drawscreen
+
+ if shotActive = 0 then goto checkPlayer
+ if collision(missile0,player1) then goto hitEnemy
+checkPlayer
+ if safeFrames > 0 then safeFrames = safeFrames - 1 : goto playFrame
+ if collision(player0,player1) then goto loseLife
+ goto playFrame
+
+hitEnemy
+ score = score + 100
+ shotActive = 0
+ AUDC0 = 8
+ AUDF0 = 12
+ AUDV0 = 8
+ soundFrames = 12
+ waveHits = waveHits + 1
+ if waveHits < 4 then goto nextEnemy
+ waveHits = 0
+ if enemyInterval > 1 then enemyInterval = enemyInterval - 1
+nextEnemy
+ gosub spawnEnemy
+ goto playFrame
+
+loseLife
+ lifeCount = lifeCount - 1
+ AUDC0 = 7
+ AUDF0 = 23
+ AUDV0 = 10
+ soundFrames = 30
+ shotActive = 0
+ if lifeCount = 2 then pfpixel 6 10 off
+ if lifeCount = 1 then pfpixel 4 10 off
+ if lifeCount = 0 then goto gameOver
+ safeFrames = 60
+ player0x = 76
+ player0y = 77
+ gosub spawnEnemy
+ goto playFrame
+
+gameOver
+ missile0y = 205
+ player1y = 205
+ player0y = 205
+ COLUBK = $42
+ pfpixel 2 10 off
+waitForRelease
+ gosub drawGameOver
+ if switchreset then goto newGame
+ if joy0fire then goto waitForRelease
+waitForFire
+ gosub drawGameOver
+ if switchreset then goto newGame
+ if joy0fire then goto newGame
+ goto waitForFire
+
+drawGameOver
+ if soundFrames > 0 then soundFrames = soundFrames - 1
+ if soundFrames = 0 then AUDV0 = 0
+ drawscreen
+ return
+
+spawnEnemy
+ player1x = rand & 63
+ player1x = player1x + player1x
+ player1x = player1x + 16
+ player1y = 11
+ enemyDelay = enemyInterval
+ return

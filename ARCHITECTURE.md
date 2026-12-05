@@ -1,0 +1,11 @@
+# Architecture
+
+Newly authored for the reconstructed prototype.
+
+The game uses the standard batari Basic kernel with a 4 KB ROM. Player 0 is the player robot, player 1 is the enemy robot, and missile 0 is the shot. Three playfield dots show remaining lives. The kernel's score display shows the current or final score.
+
+`newGame` resets the score, life count, player position, active shot, progress counters and sound. `playFrame` processes inputs, advances the enemy, updates sound and displays the frame. Collision checks run immediately after `drawscreen` so they use the rendered frame's TIA collision flags. A projectile hit takes priority over player contact if both occur in one frame.
+
+The program allocates nine named byte variables. The kernel supplies object coordinates and collision flags. `enemyInterval` is the frame delay between movements and `waveHits` counts kills toward the next speed increase. `fireHeld` detects a fresh button press, `safeFrames` limits repeated damage, and `soundFrames` controls the duration on audio channel 0. Game over hides both robots and the missile, preserves the score and waits for fire or console Reset.
+
+The assembled ROM occupies 4,096 bytes. The build reported 2,162 bytes of remaining ROM space before padding.

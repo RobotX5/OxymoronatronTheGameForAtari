@@ -1,0 +1,8 @@
+# Newly authored for this package.
+.DS_Store
+/build/
+/dist/
+*.bas.asm
+*.bas.bin
+*.bas.sym
+*.bas.lst
