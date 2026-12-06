@@ -12,6 +12,9 @@
  dim soundFrames = g
  dim safeFrames = h
  dim waveHits = i
+ dim musicStep = j
+ dim musicTicks = k
+ dim musicMode = l
 
 newGame
  score = 0
@@ -24,6 +27,11 @@ newGame
  safeFrames = 0
  soundFrames = 0
  AUDV0 = 0
+ AUDV1 = 0
+ musicMode = 1
+ musicStep = 0
+ musicTicks = 0
+ AUDC1 = 12
  COLUBK = $02
  COLUPF = $84
  scorecolor = $0e
@@ -99,6 +107,7 @@ render
  COLUP1 = $46
  if soundFrames > 0 then soundFrames = soundFrames - 1
  if soundFrames = 0 then AUDV0 = 0
+ gosub tickThirtyLives
  drawscreen
 
  if shotActive = 0 then goto checkPlayer
@@ -140,6 +149,9 @@ loseLife
  goto playFrame
 
 gameOver
+ musicMode = 2
+ musicStep = 32
+ musicTicks = 0
  missile0y = 205
  player1y = 205
  player0y = 205
@@ -158,6 +170,7 @@ waitForFire
 drawGameOver
  if soundFrames > 0 then soundFrames = soundFrames - 1
  if soundFrames = 0 then AUDV0 = 0
+ gosub tickThirtyLives
  drawscreen
  return
 
@@ -168,3 +181,37 @@ spawnEnemy
  player1y = 11
  enemyDelay = enemyInterval
  return
+
+ rem 30 Lives (Oxymoronatron): guitar riff adapted from the supplied recording.
+ rem The original G-minor riff is transposed up a whole step.
+ rem Channel 1 is reserved for music; existing effects stay on channel 0.
+ rem NTSC: 10 frames per 16th note is approximately 90 BPM.
+tickThirtyLives
+ if musicMode = 0 then return
+ if musicTicks > 0 then goto musicHold
+ if musicMode = 2 then goto checkStingEnd
+ if musicStep = 32 then goto stopThirtyLives
+ goto readMusicNote
+checkStingEnd
+ if musicStep = 40 then goto stopThirtyLives
+readMusicNote
+ AUDF1 = thirtyLivesNotes[musicStep]
+ AUDV1 = 5
+ if thirtyLivesNotes[musicStep] = 0 then AUDV1 = 0
+ musicStep = musicStep + 1
+ musicTicks = 10
+musicHold
+ musicTicks = musicTicks - 1
+ return
+stopThirtyLives
+ AUDV1 = 0
+ musicMode = 0
+ return
+
+ data thirtyLivesNotes
+ 11,0,11,0,8,8,9,9
+ 11,0,11,0,8,8,9,9
+ 11,0,11,0,8,8,9,9
+ 11,0,0,0,7,7,7,7
+ 8,0,9,9,11,0,11,0
+end
