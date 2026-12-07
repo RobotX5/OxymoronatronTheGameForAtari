@@ -6,6 +6,12 @@ This is the official Oxymoronatron Game for the Atari 2600. The game is a robot 
 
 Open [rom/oxymoronatron.bin](rom/oxymoronatron.bin) in Stella. Use the joystick in port 1 to move and press fire to shoot. Destroy enemy robots for 100 points each. The blue marks at the bottom show your three lives. The arena turns red at game over. Press fire to start a fresh game, or use the console Reset switch at any time.
 
+## Screenshots
+
+![The cyan player fires upward at a red robot. Three blue life markers remain at the lower left.](docs/screenshots/gameplay.png)
+
+![The arena turns red at game over. The robots and life markers disappear, leaving the final score of 000100.](docs/screenshots/game-over.png)
+
 ## Build
 
 The bundled NTSC ROM compiled to exactly 4,096 bytes with batari Basic 1.9 and DASM 2.20.15-SNAPSHOT. For the official WebAssembly distribution, place `wasmtime` on your PATH and set `bB` to the absolute path of the extracted batari Basic directory. On macOS or Linux, run these commands from the project root:
