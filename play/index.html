@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Oxymoronatron · Atari 2600</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #101417; color: #eaf5f5; font: 1rem/1.5 system-ui,sans-serif; }
+  main { margin: auto; max-width: 52rem; padding: 2vw; text-align: center; }
+  h1 { margin: .35em 0; font-size: clamp(1.7rem,5vw,3rem); letter-spacing: -.045em; }
+  p { margin: .75em auto; }
+  a { color: #87e2ee; }
+</style>
+<main>
+  <h1>Oxymoronatron</h1>
+  <div id="javatari-screen"></div>
+  <noscript>Enable JavaScript to play the Atari 2600 ROM.</noscript>
+  <p>Click or tap the screen to play. Use the arrow keys to move and Space to fire or restart after game over.</p>
+  <a href="https://github.com/RobotX5/OxymoronatronTheGameForAtari">Game source</a> ·
+  <a href="https://github.com/ppeccin/javatari.js/tree/f954960ddfbd8b8645de447bc7dc7a1eda066877">Javatari emulator source</a>
+</main>
+<script src="vendor/javatari.js"></script>
+<script>
+  Javatari.CARTRIDGE_URL = "../rom/oxymoronatron.bin";
+  Javatari.ALLOW_URL_PARAMETERS = false;
+  Javatari.CARTRIDGE_CHANGE_DISABLED = true;
+  Javatari.CARTRIDGE_SHOW_RECENT = false;
+</script>
+</html>
