@@ -16,7 +16,34 @@
  dim musicTicks = k
  dim musicMode = l
 
+ dim stage = m
+
+titleScreen
+ score = 0
+ scorecolor = $0e
+ COLUBK = $00
+ COLUPF = $ae
+ player0y = 205
+ player1y = 205
+ missile0y = 205
+ playfield:
+ .....XXX.X.X.X.X.X...X.XXX......
+ .....X.X.X.X.X.X.XX.XX.X.X......
+ .....X.X..X...X..X.X.X.X.X......
+ .....X.X.X.X..X..X...X.X.X......
+ .....XXX.X.X..X..X...X.XXX......
+ ................................
+ XX..XXX.X.X..X..XXX.XX..XXX.X.X.
+ X.X.X.X.XXX.X.X..X..X.X.X.X.XXX.
+ XX..X.X.XXX.XXX..X..XX..X.X.XXX.
+ X.X.X.X.XXX.X.X..X..X.X.X.X.XXX.
+ X.X.XXX.X.X.X.X..X..X.X.XXX.X.X.
+end
+titleWait
+ drawscreen
+ if !joy0fire then goto titleWait
 newGame
+ stage = 1
  score = 0
  lifeCount = 3
  shotActive = 0
@@ -56,6 +83,7 @@ end
  %11000011
 end
  pfclear
+ pfpixel 29 0 on
  pfpixel 2 10 on
  pfpixel 4 10 on
  pfpixel 6 10 on
@@ -94,7 +122,21 @@ moveEnemy
  enemyDelay = enemyInterval
  player1y = player1y + 1
  enemyStep = enemyStep + 1
+ if stage = 2 then goto skaterMove
+ if stage = 3 then goto ramMove
  if enemyStep{0} then goto enemyBounds
+ if player1x < player0x then player1x = player1x + 1 : goto enemyBounds
+ if player1x > player0x then player1x = player1x - 1
+ goto enemyBounds
+skaterMove
+ if enemyStep{3} then goto skateLeft
+ if player1x < 136 then player1x = player1x + 2
+ goto enemyBounds
+skateLeft
+ if player1x > 16 then player1x = player1x - 2
+ goto enemyBounds
+ramMove
+ if enemyStep{3} then player1y = player1y + 1 : goto enemyBounds
  if player1x < player0x then player1x = player1x + 1 : goto enemyBounds
  if player1x > player0x then player1x = player1x - 1
 enemyBounds
@@ -105,6 +147,8 @@ render
  COLUP0 = $ae
  if safeFrames{2} then COLUP0 = $a2
  COLUP1 = $46
+ if stage = 2 then COLUP1 = $ce
+ if stage = 3 then COLUP1 = $2c
  if soundFrames > 0 then soundFrames = soundFrames - 1
  if soundFrames = 0 then AUDV0 = 0
  gosub tickThirtyLives
@@ -127,7 +171,36 @@ hitEnemy
  waveHits = waveHits + 1
  if waveHits < 4 then goto nextEnemy
  waveHits = 0
- if enemyInterval > 1 then enemyInterval = enemyInterval - 1
+ if stage = 3 then goto nextEnemy
+ stage = stage + 1
+ enemyInterval = enemyInterval - 1
+ if stage = 3 then goto enterRam
+ pfpixel 27 0 on
+ COLUBK = $80
+ player1:
+ %10000001
+ %11000011
+ %01111110
+ %10100101
+ %11111111
+ %00111100
+ %01100110
+ %11000011
+end
+ goto nextEnemy
+enterRam
+ pfpixel 25 0 on
+ COLUBK = $30
+ player1:
+ %00111100
+ %01111110
+ %11111111
+ %11000011
+ %11111111
+ %01011010
+ %01011010
+ %01000010
+end
 nextEnemy
  gosub spawnEnemy
  goto playFrame
@@ -156,7 +229,20 @@ gameOver
  player1y = 205
  player0y = 205
  COLUBK = $42
- pfpixel 2 10 off
+ COLUPF = $0e
+ playfield:
+ ..........XXX.XX..X.X...........
+ ...........X..X.X.X.X...........
+ ...........X..XX...X............
+ ...........X..X.X..X............
+ ...........X..X.X..X............
+ ................................
+ .......X..XXX..X..XXX.X.X.......
+ ......X.X.X...X.X..X..XXX.......
+ ......XXX.X.X.XXX..X..XXX.......
+ ......X.X.X.X.X.X..X..XXX.......
+ ......X.X.XXX.X.X.XXX.X.X.......
+end
 waitForRelease
  gosub drawGameOver
  if switchreset then goto newGame
