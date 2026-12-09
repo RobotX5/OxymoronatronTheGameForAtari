@@ -6,6 +6,8 @@ This is the official Oxymoronatron Game for the Atari 2600. The game is a robot 
 
 [Play Oxymoronatron in your browser](https://robotx5.github.io/OxymoronatronTheGameForAtari/play/). Press Space on the title screen to start. Move with the arrow keys and press Space to shoot. The player loads the same cartridge as the desktop emulator.
 
+For two-player relay, hold Right while pressing Fire (Space in the browser) on the title screen. P1 uses the left joystick and P2 the right. Both pilots share three lives, one score and weapon progress. When your pilot number appears, press Fire on your own joystick. In the browser, P2 moves with T/F/G/H (up/left/down/right) and fires with A. Level two unlocks a wider cannon that repeats while Fire is held. Console Reset returns to mode selection.
+
 To run the sample from a clone, start `python3 -m http.server 8000` in the repository root and open <http://localhost:8000/play/>. The emulator and ROM are included. To embed the published player on another site:
 
 ```html
@@ -14,7 +16,7 @@ To run the sample from a clone, start `python3 -m http.server 8000` in the repos
         style="width:100%;max-width:840px;height:700px;border:0"></iframe>
 ```
 
-Open [rom/oxymoronatron.bin](rom/oxymoronatron.bin) in Stella. Use the joystick in port 1 to move and press fire to shoot. Destroy enemy robots for 100 points each. The blue marks at the bottom show your three lives. Four hits advance you from red Trackers to green Skaters, which weave across a blue arena. Four more unlock gold Rams, which alternate between tracking and diving. Upper-right marks show your level. The red Try Again screen keeps your final score. Press fire to start a fresh game, or use the console Reset switch at any time.
+Open [rom/oxymoronatron.bin](rom/oxymoronatron.bin) in Stella. Use the joystick in port 1 to move and press fire to shoot. Destroy enemy robots for 100 points each. The blue marks at the bottom show your three lives. Four hits advance you from red Trackers to green Skaters, which weave across a blue arena. Four more unlock gold Rams, which alternate between tracking and diving. Upper-right marks show your level. The red Try Again screen keeps your final score. Every two seconds, the game-over display switches between your final score and BEST, the highest score this session. Restarting with fire keeps the record. Console Reset or reloading the cartridge clears it. Press fire to start a fresh game, or use the console Reset switch at any time.
 
 ## Screenshots
 
@@ -27,6 +29,8 @@ Open [rom/oxymoronatron.bin](rom/oxymoronatron.bin) in Stella. Use the joystick 
 ![Level 3. A gold Ram enters the rust-colored arena at 800 points.](docs/screenshots/ram.png)
 
 ![TRY AGAIN appears above the final score of 800.](docs/screenshots/game-over.png)
+
+![BEST shows a session record of 800 points.](docs/screenshots/best.png)
 
 ## Build
 
