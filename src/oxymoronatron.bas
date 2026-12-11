@@ -32,6 +32,8 @@
  dim relay = q
  dim armor = u
  dim cueEnd = v
+ dim savedSpriteLo = w
+ dim savedSpriteHi = x
  dim controls = t
  dim pilot = r
  dim effect = s
@@ -250,7 +252,8 @@ armorSound
  goto playFrame
 destroyRobot
  if stage = 8 then gosub crownVictory
- gosub blastRobot
+ goto blastRobot
+awardRobot
  score = score + 100
  asm
  lda score
@@ -407,13 +410,12 @@ nextEnemy
 
  rem Show the blast on the enemy sprite, then restore its stage artwork.
 blastRobot
+ rem Keep sprite data out of the stack during drawscreen.
  asm
  lda player1pointer
- pha
+ sta savedSpriteLo
  lda player1pointer+1
- pha
- lda player1height
- pha
+ sta savedSpriteHi
 end
  missile0y = 205
  AUDC0 = 8
@@ -459,14 +461,14 @@ end
 end
  gosub blastFrames
  asm
- pla
- sta player1height
- pla
+ lda savedSpriteHi
  sta player1pointer+1
- pla
+ lda savedSpriteLo
  sta player1pointer
 end
- return
+ rem The normal enemies and blast frames are eight pixels tall.
+ rem spawnEnemy selects the full Crown sprite again after a boss kill.
+ goto awardRobot
 blastFrames
  gosub tickThirtyLives
  drawscreen
