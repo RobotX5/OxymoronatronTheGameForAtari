@@ -6,12 +6,14 @@ The game uses the standard batari Basic kernel with a 4 KB ROM. Player 0 is the 
 
 `newGame` resets the score, life count, player position, active shot, progress counters and sound. `playFrame` processes inputs, advances the enemy, updates sound and displays the frame. Collision checks run immediately after `drawscreen` so they use the rendered frame's TIA collision flags. A projectile hit takes priority over player contact if both occur in one frame.
 
-The program allocates twenty byte variables (a–t), including three for music and one for the current stage. The kernel supplies object coordinates and collision flags. `enemyInterval` is the frame delay between movements and `waveHits` counts kills toward the next level. `fireHeld` detects a fresh button press, `safeFrames` limits repeated damage, and `soundFrames` controls the duration on audio channel 0. Game over hides both robots and the missile, preserves the score and waits for fire or console Reset.
+The program allocates twenty-two byte variables (a–v), including three for music and one for the current stage. The kernel supplies object coordinates and collision flags. `enemyInterval` is the frame delay between movements and `waveHits` counts kills toward the next level. `fireHeld` detects a fresh button press, `safeFrames` limits repeated damage, and `soundFrames` controls the duration on audio channel 0. Game over hides both robots and the missile, preserves the score and waits for fire or console Reset.
 
-The assembled ROM occupies 4,096 bytes. The build reported 1,119 bytes of remaining ROM space before padding.
+The assembled ROM occupies 4,096 bytes. The build reported one byte of remaining ROM space before padding.
 
 Three bytes (n–p) hold the six packed-decimal record digits. Game over reuses idle gameplay variables for the final score and the display timer.
 
 Relay mode, active pilot and sound-effect type use q, r and s. Channel 0 sweeps the laser pitch and fades explosion noise. Channel 1 plays the music.
 
 The active pilot selects the joystick port. Byte t holds the sampled directions and Fire button during gameplay and turn changes.
+
+Byte u holds enemy armor and v marks the end of the current wave melody. The explosion temporarily borrows the enemy sprite for six frames, then restores its artwork.

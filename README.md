@@ -16,7 +16,7 @@ To run the sample from a clone, start `python3 -m http.server 8000` in the repos
         style="width:100%;max-width:840px;height:700px;border:0"></iframe>
 ```
 
-Open [rom/oxymoronatron.bin](rom/oxymoronatron.bin) in Stella. Use the joystick in port 1 to move and press fire to shoot. Destroy enemy robots for 100 points each. The blue marks at the bottom show your three lives. Four hits advance you from red Trackers to green Skaters, which weave across a blue arena. Four more unlock gold Rams, which alternate between tracking and diving. Upper-right marks show your level. The red Try Again screen keeps your final score. Every two seconds, the game-over display switches between your final score and BEST, the highest score this session. Restarting with fire keeps the record. Console Reset or reloading the cartridge clears it. Press fire to start a fresh game, or use the console Reset switch at any time.
+Open [rom/oxymoronatron.bin](rom/oxymoronatron.bin) in Stella. Use the joystick in port 1 to move and press fire to shoot. Destroy enemy robots for 100 points each. The blue marks at the bottom show your three lives. Four kills advance you from red Trackers to green Skaters, which weave across a blue arena. Four more unlock gold Rams, which alternate between tracking and diving. Every four kills opens another wave. Moths make short zigzags, Drills accelerate into dives, Crabs sweep sideways, and Phantoms jump between mirrored positions. At 2,800 points the Crown arrives. Break two layers of armor to expose its diving core, then land the third shot. Each new wave has its own arrival tune. Upper-right marks show your level. The red Try Again screen keeps your final score. Every two seconds, the game-over display switches between your final score and BEST, the highest score this session. Restarting with fire keeps the record. Console Reset or reloading the cartridge clears it. Press fire to start a fresh game, or use the console Reset switch at any time.
 
 ## Screenshots
 
@@ -48,7 +48,7 @@ The command should produce `build/oxymoronatron.bas.bin`. See [batari Basic rele
 
 ## Verification
 
-Stella ran the 4 KB NTSC cartridge through the title, all three levels, loss of all lives, and restart at zero points. Physical-console and audio listening checks are pending.
+Stella ran the 4 KB NTSC cartridge through the title, the original three levels, loss of all lives, and restart at zero points. Physical-console and audio listening checks are pending.
 
 ## Project files
 

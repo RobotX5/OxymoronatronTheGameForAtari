@@ -30,6 +30,8 @@
  bestMid = 0
  bestLow = 0
  dim relay = q
+ dim armor = u
+ dim cueEnd = v
  dim controls = t
  dim pilot = r
  dim effect = s
@@ -136,6 +138,13 @@ moveEnemy
  enemyStep = enemyStep + 1
  if stage = 2 then goto skaterMove
  if stage = 3 then goto ramMove
+ if stage = 4 then goto mothMove
+ if stage = 5 then goto drillMove
+ if stage = 6 then goto crabMove
+ if stage = 7 then goto phantomMove
+ if stage = 8 then goto crownMove
+ if armor = 0 then goto drillMove
+ if armor = 1 then goto crabMove
  if enemyStep{0} then goto enemyBounds
  if player1x < player0x then player1x = player1x + 1 : goto enemyBounds
  if player1x > player0x then player1x = player1x - 1
@@ -151,6 +160,33 @@ ramMove
  if enemyStep{3} then player1y = player1y + 1 : goto enemyBounds
  if player1x < player0x then player1x = player1x + 1 : goto enemyBounds
  if player1x > player0x then player1x = player1x - 1
+ goto enemyBounds
+mothMove
+ if enemyStep{2} then goto glideRight
+glideLeft
+ if player1x > 18 then player1x = player1x - 3
+ goto enemyBounds
+glideRight
+ if player1x < 134 then player1x = player1x + 3
+ goto enemyBounds
+drillMove
+ if !enemyStep{3} then goto ramMove
+ player1y = player1y + 2
+ goto enemyBounds
+crabMove
+ if enemyStep{4} then goto glideLeft
+ goto glideRight
+phantomMove
+ if enemyStep{3} then goto ramMove
+ if !enemyStep{0} then player1x = 152 - player1x
+ goto enemyBounds
+crownMove
+ if armor = 0 then goto drillMove
+ if armor = 1 then goto crabMove
+ if enemyStep{4} then goto ramMove
+ player1y = player1y - 1
+ if player1x < player0x then goto glideRight
+ goto glideLeft
 enemyBounds
  if player1y > 82 then gosub spawnEnemy
 
@@ -159,9 +195,7 @@ render
  COLUP0 = $ae
  if pilot = 2 then COLUP0 = $5c
  if safeFrames{2} then COLUP0 = $a2
- COLUP1 = $46
- if stage = 2 then COLUP1 = $ce
- if stage = 3 then COLUP1 = $2c
+ COLUP1 = robotColors[stage]
  gosub tickEffect
  if soundFrames = 0 then AUDV0 = 0
  gosub tickThirtyLives
@@ -175,6 +209,48 @@ checkPlayer
  goto playFrame
 
 hitEnemy
+ if armor = 0 then goto destroyRobot
+ armor = armor - 1
+ if armor = 0 then goto exposedCore
+ player1:
+ %01000010
+ %11100111
+ %11101111
+ %10011001
+ %11110111
+ %01101110
+ %11011011
+ %11110111
+ %10100101
+ %10100101
+ %11000111
+ %01000010
+end
+ goto armorSound
+exposedCore
+ player1:
+ %00011000
+ %00111100
+ %01100110
+ %11011011
+ %10111101
+ %10111101
+ %11011011
+ %01100110
+ %00111100
+ %00011000
+end
+armorSound
+ shotActive = 0
+ effect = 3
+ AUDC0 = 6
+ AUDF0 = 3
+ AUDV0 = 11
+ soundFrames = 16
+ goto playFrame
+destroyRobot
+ if stage = 8 then gosub crownVictory
+ gosub blastRobot
  score = score + 100
  asm
  lda score
@@ -206,11 +282,22 @@ end
  waveHits = waveHits + 1
  if waveHits < 4 then goto nextEnemy
  waveHits = 0
- if stage = 3 then goto nextEnemy
+ if stage = 8 then goto nextEnemy
  stage = stage + 1
- enemyInterval = enemyInterval - 1
+ if enemyInterval > 2 then enemyInterval = enemyInterval - 1
+ rem Each new wave has its own sixteen-note arrival phrase.
+ musicMode = 3
+ musicStep = stage - 2
+ musicStep = musicStep * 16
+ cueEnd = musicStep + 16
+ musicTicks = 0
  NUSIZ0 = $20
  if stage = 3 then goto enterRam
+ if stage = 4 then goto enterMoth
+ if stage = 5 then goto enterDrill
+ if stage = 6 then goto enterCrab
+ if stage = 7 then goto enterPhantom
+ if stage = 8 then goto enterCrown
  pfpixel 27 0 on
  COLUBK = $80
  player1:
@@ -237,9 +324,155 @@ enterRam
  %01011010
  %01000010
 end
+ goto nextEnemy
+enterMoth
+ pfpixel 23 0 on
+ COLUBK = $50
+ player1:
+ %10000001
+ %11000011
+ %11100111
+ %11111111
+ %01011010
+ %10111101
+ %01100110
+ %00100100
+end
+ goto nextEnemy
+enterDrill
+ pfpixel 21 0 on
+ COLUBK = $b0
+ player1:
+ %00011000
+ %00111100
+ %00011000
+ %00111100
+ %01111110
+ %11011011
+ %11111111
+ %01100110
+end
+ goto nextEnemy
+enterCrab
+ pfpixel 19 0 on
+ COLUBK = $20
+ player1:
+ %10100101
+ %10000001
+ %11111111
+ %01111110
+ %11011011
+ %01111110
+ %10100101
+ %11000011
+end
+ goto nextEnemy
+enterPhantom
+ pfpixel 17 0 on
+ COLUBK = $90
+ player1:
+ %01010101
+ %10101010
+ %11111111
+ %11011011
+ %01111110
+ %00111100
+ %01100110
+ %00100100
+end
+ goto nextEnemy
+enterCrown
+ pfpixel 15 0 on
+ COLUBK = $40
+ goto nextEnemy
+crownSprite
+ player1:
+ %01000010
+ %11100111
+ %11111111
+ %10011001
+ %11111111
+ %01111110
+ %11011011
+ %11111111
+ %10100101
+ %10100101
+ %11100111
+ %01000010
+end
+ return
 nextEnemy
  gosub spawnEnemy
  goto playFrame
+
+ rem Show the blast on the enemy sprite, then restore its stage artwork.
+blastRobot
+ asm
+ lda player1pointer
+ pha
+ lda player1pointer+1
+ pha
+ lda player1height
+ pha
+end
+ missile0y = 205
+ AUDC0 = 8
+ AUDV0 = 10
+ AUDF0 = 4
+ COLUP1 = $0e
+ player1:
+ %00000000
+ %00011000
+ %00111100
+ %01111110
+ %01111110
+ %00111100
+ %00011000
+ %00000000
+end
+ gosub blastFrames
+ COLUP1 = $2e
+ AUDF0 = 9
+ player1:
+ %10000001
+ %01011010
+ %00111100
+ %11100111
+ %11100111
+ %00111100
+ %01011010
+ %10000001
+end
+ gosub blastFrames
+ COLUP1 = $46
+ AUDF0 = 18
+ AUDV0 = 5
+ player1:
+ %01000010
+ %00010000
+ %10000001
+ %00000100
+ %00100000
+ %10000001
+ %00001000
+ %01000010
+end
+ gosub blastFrames
+ asm
+ pla
+ sta player1height
+ pla
+ sta player1pointer+1
+ pla
+ sta player1pointer
+end
+ return
+blastFrames
+ gosub tickThirtyLives
+ drawscreen
+ gosub tickThirtyLives
+ drawscreen
+ return
 
 loseLife
  lifeCount = lifeCount - 1
@@ -344,6 +577,8 @@ end
 tickEffect
  if soundFrames = 0 then AUDV0 = 0 : return
  soundFrames = soundFrames - 1
+ if effect = 3 then AUDF0 = armorRingPitch[soundFrames]
+ if effect = 3 then AUDV0 = armorRingVolume[soundFrames]
  if effect = 1 then AUDF0 = 20 - soundFrames - soundFrames
  if effect = 2 then AUDF0 = 29 - soundFrames - soundFrames
  if effect = 2 then AUDV0 = soundFrames
@@ -448,6 +683,8 @@ drawGameOver
  return
 
 spawnEnemy
+ armor = 0
+ if stage = 8 then armor = 2 : gosub crownSprite
  player1x = rand & 63
  player1x = player1x + player1x
  player1x = player1x + 16
@@ -462,9 +699,34 @@ spawnEnemy
 tickThirtyLives
  if musicMode = 0 then return
  if musicTicks > 0 then goto musicHold
+ if musicMode = 4 then goto victoryNote
+ if musicMode = 3 then goto waveCue
  if musicMode = 2 then goto checkStingEnd
  if musicStep = 32 then goto stopThirtyLives
  goto readMusicNote
+crownVictory
+ musicMode = 4
+ musicStep = 0
+ musicTicks = 0
+ return
+victoryNote
+ if musicStep = 80 then goto stopThirtyLives
+ AUDC1 = 12
+ AUDF1 = victoryNotes[musicStep]
+ AUDV1 = 5
+ if victoryNotes[musicStep] = 0 then AUDV1 = 0
+ musicStep = musicStep + 1
+ musicTicks = 4
+ goto musicHold
+waveCue
+ if musicStep = cueEnd then goto stopThirtyLives
+ AUDC1 = 12
+ AUDF1 = waveNotes[musicStep]
+ AUDV1 = 6
+ if waveNotes[musicStep] = 0 then AUDV1 = 0
+ musicStep = musicStep + 1
+ musicTicks = 5
+ goto musicHold
 checkStingEnd
  if musicStep = 40 then goto stopThirtyLives
 readMusicNote
@@ -487,4 +749,33 @@ stopThirtyLives
  11,0,11,0,8,8,9,9
  11,0,0,0,7,7,7,7
  8,0,9,9,11,0,11,0
+end
+
+ data robotColors
+ $00,$46,$ce,$2c,$5e,$ae,$3c,$8e,$1e
+end
+ data waveNotes
+ 16,12,9,6,0,6,0,9,12,9,6,4,0,4,6,0
+ 21,21,0,16,16,0,12,0,21,16,12,9,0,12,16,0
+ 7,11,7,14,7,11,7,0,6,9,6,12,6,9,6,0
+ 28,24,20,16,12,8,4,0,28,24,20,16,12,8,4,0
+ 13,0,13,10,0,10,8,0,15,0,15,12,0,12,9,0
+ 5,0,19,0,6,0,18,0,7,0,17,0,8,0,16,0
+ 30,0,30,22,0,22,16,0,30,22,16,11,8,6,4,0
+end
+
+ data victoryNotes
+ 16,12,9,6,4,0,6,0,16,12,9,6,4,0,3,0
+ 14,10,7,5,3,0,5,0,14,10,7,5,3,0,2,0
+ 16,0,12,9,0,6,4,0,12,0,9,6,0,4,3,0
+ 9,7,6,4,3,4,6,7,9,0,6,0,4,4,4,0
+ 16,12,9,0,6,4,3,0,4,0,6,0,9,9,9,0
+end
+
+ rem Read backwards as the impact decays into a metallic rattle.
+ data armorRingPitch
+ 28,20,27,17,25,14,22,11,19,9,16,7,12,5,8,3
+end
+ data armorRingVolume
+ 0,1,1,2,1,3,2,4,3,5,4,6,6,8,9,12
 end
